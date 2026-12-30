@@ -1,33 +1,65 @@
+# Build → migrate → deploy.
+#
+# The migration step sits between push and deploy on purpose. Migrations must be
+# applied before the new revision serves traffic, and if a migration fails the
+# build fails here so the deploy never happens — the old revision keeps serving
+# against the schema it was written for.
+#
+# Without this step the pipeline ships code that expects columns the database
+# does not have yet. That is how the tri-state release produced intermittent
+# 500s, and how the sample badges silently failed to render.
+
+substitutions:
+  _REGION: northamerica-northeast2
+  _IMAGE: northamerica-northeast2-docker.pkg.dev/foster-a-wag-prod/foster-a-wag/app
+  _SERVICE: foster-a-wag
+  _MIGRATE_JOB: migrate
+
 steps:
-  # Step 1: Build the container image
+  # 1. Build the container image
   - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'build'
-      - '-t'
-      - 'northamerica-northeast2-docker.pkg.dev/foster-a-wag-prod/foster-a-wag/app:$COMMIT_SHA'
-      - '.'
+    args: ['build', '-t', '${_IMAGE}:$COMMIT_SHA', '.']
 
-  # Step 2: Push the container image to Artifact Registry
+  # 2. Push it to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'push'
-      - 'northamerica-northeast2-docker.pkg.dev/foster-a-wag-prod/foster-a-wag/app:$COMMIT_SHA'
+    args: ['push', '${_IMAGE}:$COMMIT_SHA']
 
-  # Step 3: Deploy to Cloud Run using the pushed image
+  # 3. Point the migrate job at this exact build.
+  #    The job already carries the Cloud SQL binding and the DATABASE_URL secret,
+  #    so only the image needs changing.
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'jobs'
+      - 'update'
+      - '${_MIGRATE_JOB}'
+      - '--image=${_IMAGE}:$COMMIT_SHA'
+      - '--region=${_REGION}'
+
+  # 4. Apply any pending migrations. --wait makes a failure fail the build.
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'jobs'
+      - 'execute'
+      - '${_MIGRATE_JOB}'
+      - '--region=${_REGION}'
+      - '--wait'
+
+  # 5. Only now does the new revision take traffic
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
     args:
       - 'run'
       - 'deploy'
-      - 'foster-a-wag'
-      - '--image'
-      - 'northamerica-northeast2-docker.pkg.dev/foster-a-wag-prod/foster-a-wag/app:$COMMIT_SHA'
-      - '--region'
-      - 'northamerica-northeast2'
+      - '${_SERVICE}'
+      - '--image=${_IMAGE}:$COMMIT_SHA'
+      - '--region=${_REGION}'
 
 images:
-  - 'northamerica-northeast2-docker.pkg.dev/foster-a-wag-prod/foster-a-wag/app:$COMMIT_SHA'
+  - '${_IMAGE}:$COMMIT_SHA'
 
 options:
   logging: CLOUD_LOGGING_ONLY
-
