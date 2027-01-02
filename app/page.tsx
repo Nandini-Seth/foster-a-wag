@@ -142,6 +142,9 @@ export default async function Home() {
             <Link href="/register/rescue" className="mt-6 block text-center bg-green-700 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-full transition-colors">
               Register Your Rescue →
             </Link>
+            <Link href="/for-rescues" className="mt-3 text-center text-sm font-medium text-green-700 hover:underline">
+              See how it works for rescues
+            </Link>
           </div>
         </div>
       </section>

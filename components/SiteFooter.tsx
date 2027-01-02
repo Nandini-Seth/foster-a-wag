@@ -28,6 +28,7 @@ export default function SiteFooter() {
           <Link href="/about" className="transition-colors hover:text-amber-300">About Us</Link>
           <Link href="/faq" className="transition-colors hover:text-amber-300">FAQ</Link>
           <Link href="/how-to-foster" className="transition-colors hover:text-amber-300">How to Foster</Link>
+          <Link href="/for-rescues" className="transition-colors hover:text-amber-300">For Rescues</Link>
           <Link href="/contact" className="transition-colors hover:text-amber-300">Contact Us</Link>
           <Link href="/terms" className="transition-colors hover:text-amber-300">Terms of Service</Link>
           <Link href="/privacy" className="transition-colors hover:text-amber-300">Privacy Policy</Link>
