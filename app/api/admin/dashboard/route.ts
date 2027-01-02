@@ -10,7 +10,7 @@ export async function GET() {
 
   const users = await queryAll<any>(
     `SELECT u.id, u.email, u.role, u.email_verified, u.status, u.created_at,
-            u.info_requested_at, u.activated_at,
+            u.info_requested_at, u.activated_at, u.status_updated_at,
             fp.id as foster_profile_id, fp.full_name, fp.city as foster_city, fp.province as foster_province,
             fp.phone as foster_phone, fp.dwelling_type, fp.profile_complete,
             rp.id as rescue_profile_id, rp.org_name, rp.city as rescue_city, rp.province as rescue_province,
@@ -18,7 +18,7 @@ export async function GET() {
      FROM users u
      LEFT JOIN foster_profiles fp ON fp.user_id = u.id
      LEFT JOIN rescue_profiles rp ON rp.user_id = u.id
-     WHERE u.role <> 'ADMIN'
+     WHERE u.role NOT IN ('ADMIN', 'MANAGER')
      ORDER BY u.created_at DESC`
   );
 

@@ -24,6 +24,11 @@ export async function POST(req: NextRequest) {
     const denied = await denyIfNotActive(session);
     if (denied) return denied;
 
+    // Managers are read-only everywhere.
+    if (session.role === 'MANAGER') {
+      return NextResponse.json({ error: 'Managers cannot upload files' }, { status: 403 });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
     const folder = (formData.get('folder') as string) || '';

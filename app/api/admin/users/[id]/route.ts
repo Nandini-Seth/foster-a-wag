@@ -4,6 +4,9 @@ import { getSession } from '@/lib/session';
 import { isUuid } from '@/lib/validate';
 import { isAccountStatus } from '@/lib/auth';
 
+// Managed with the create-admin and create-manager scripts, not from the dashboard.
+const isStaff = (role: string) => role === 'ADMIN' || role === 'MANAGER';
+
 /**
  * Moves an account through the review sequence:
  * PENDING → INFO_REQUESTED → INFO_RECEIVED → ACTIVE (or REJECTED at any point).
@@ -22,7 +25,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const user = await queryOne<any>('SELECT id, role FROM users WHERE id = $1', [params.id]);
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  if (user.role === 'ADMIN') return NextResponse.json({ error: 'Cannot modify admin users' }, { status: 403 });
+  if (isStaff(user.role)) return NextResponse.json({ error: 'Cannot modify admin or manager users' }, { status: 403 });
 
   // INFO_RECEIVED means they replied to our email, which is what confirms the
   // address is real — that is the only place email_verified gets set.
@@ -31,6 +34,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   await execute(
     `UPDATE users SET
        status = $1::text,
+       status_updated_at = CASE WHEN status <> $1::text THEN now() ELSE status_updated_at END,
        email_verified = CASE WHEN $1::text IN ('INFO_RECEIVED', 'ACTIVE') THEN true ELSE email_verified END,
        info_requested_at = CASE WHEN $1::text = 'INFO_REQUESTED' THEN now() ELSE info_requested_at END,
        activated_at = CASE WHEN $1::text = 'ACTIVE' THEN now() ELSE activated_at END
@@ -50,7 +54,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
 
   const user = await queryOne<any>('SELECT id, role FROM users WHERE id = $1', [params.id]);
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  if (user.role === 'ADMIN') return NextResponse.json({ error: 'Cannot delete admin users' }, { status: 403 });
+  if (isStaff(user.role)) return NextResponse.json({ error: 'Cannot delete admin or manager users' }, { status: 403 });
 
   // Delete in dependency order, as one transaction: with foreign keys enforced,
   // a failure part way through would abort against a constraint and leave the

@@ -54,6 +54,33 @@ argument, so it stays out of the process list:
 ADMIN_PASSWORD='...' npm run create-admin -- you@yourdomain.com
 ```
 
+### Manager account
+
+`MANAGER` is a read-only role for an automated assistant that watches for new
+signups. It sees `/dashboard/manager`: a reference code, status, and created and
+updated times for each signup. It never receives names, contact details,
+locations or account types, and it cannot change anything. The admin dashboard
+shows the same reference codes, so an admin can look up who a signup is.
+
+```bash
+npm run create-manager -- manager@yourdomain.com           # create
+npm run create-manager -- reset manager@yourdomain.com     # new password; signs out old sessions
+npm run create-manager -- disable manager@yourdomain.com   # lock out immediately
+```
+
+In production, generate the password locally so it never reaches Cloud Logging,
+then pass only the hash to a job running the deployed image:
+
+```bash
+npm run create-manager -- hash
+gcloud run jobs execute migrate --project=foster-a-wag-prod \
+  --region=northamerica-northeast2 --wait \
+  --args='scripts/create-manager.mjs,create,manager@yourdomain.com,PASTE_HASH_HERE'
+```
+
+Keep the single quotes: the hash contains `$` characters. The `migrate` job is
+used because every deploy points it at the current image.
+
 ## Account Approval
 
 Registering does not grant access. Fosters and rescues are reviewed by an admin
@@ -71,7 +98,7 @@ Steps 2 and 3 happen over email, which the app does not send yet — the admin d
 it manually and records the outcome from the admin dashboard. The applicant sees
 a confirmation page after signing up and is told to expect contact in 24-48 hours.
 
-Admins are created `ACTIVE` and skip this sequence entirely.
+Admins and managers are created `ACTIVE` and skip this sequence entirely.
 
 ## Features
 
@@ -107,7 +134,7 @@ Admins are created `ACTIVE` and skip this sequence entirely.
 ```
 app/
   api/              # API routes (auth, pets, fosters, applications, media)
-  dashboard/        # Foster, rescue & admin dashboards
+  dashboard/        # Foster, rescue, admin & manager dashboards
   pets/             # Browse + pet detail pages
   apply/[petId]/    # Foster application form
   rescue/pets/new/  # Post a pet (rescue only)
@@ -122,7 +149,7 @@ lib/
 components/
   Navbar.tsx        # Role-aware navigation
 migrations/         # Numbered SQL migrations
-scripts/            # migrate / seed / create-admin
+scripts/            # migrate / seed / create-admin / create-manager
 ```
 
 ## Scripts
@@ -135,6 +162,7 @@ scripts/            # migrate / seed / create-admin
 | `npm run migrate` | Apply pending migrations |
 | `npm run seed` | Demo data (requires `ALLOW_SEED=true`, refuses in production) |
 | `npm run create-admin -- <email>` | Create an admin with a generated password |
+| `npm run create-manager -- <email>` | Create a read-only manager (also `reset`, `disable`, `hash`) |
 | `npm run db:up` / `db:down` | Local Postgres via docker compose |
 
 ## Environment Variables

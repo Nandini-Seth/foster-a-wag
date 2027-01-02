@@ -20,7 +20,7 @@ export default function Navbar() {
     router.push('/');
   };
 
-  const dashboardHref = session?.role === 'RESCUE' ? '/dashboard/rescue' : session?.role === 'ADMIN' ? '/dashboard/admin' : '/dashboard/foster';
+  const dashboardHref = session?.role === 'RESCUE' ? '/dashboard/rescue' : session?.role === 'ADMIN' ? '/dashboard/admin' : session?.role === 'MANAGER' ? '/dashboard/manager' : '/dashboard/foster';
 
   return (
     <nav className="bg-green-900 shadow-lg sticky top-0 z-50">
