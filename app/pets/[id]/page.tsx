@@ -90,9 +90,22 @@ export default async function PetDetailPage({ params }: { params: { id: string }
               <p className="text-xs font-semibold text-stone-400 uppercase tracking-wide mb-3">Posted by</p>
               <p className="font-semibold text-green-900">{pet.org_name}</p>
               <p className="text-stone-500 text-sm">{pet.rescue_city}</p>
-              {pet.rescue_email && <p className="text-sm text-amber-600 mt-1">{pet.rescue_email}</p>}
+              {pet.rescue_email && (
+                <div className="mt-3">
+                  <p className="text-sm text-stone-600">Questions about {pet.name}? Email the rescue:</p>
+                  {/* A sample pet's address belongs to nobody, so it is not a link. */}
+                  {pet.is_demo ? (
+                    <p className="break-all text-sm text-stone-500">{pet.rescue_email}</p>
+                  ) : (
+                    <a href={`mailto:${pet.rescue_email}?subject=${encodeURIComponent(`Fostering ${pet.name}`)}`}
+                      className="break-all text-sm font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-800">
+                      {pet.rescue_email}
+                    </a>
+                  )}
+                </div>
+              )}
               {pet.rescue_website && (
-                <a href={pet.rescue_website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">{pet.rescue_website}</a>
+                <a href={pet.rescue_website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all text-sm text-blue-600 hover:underline">{pet.rescue_website}</a>
               )}
             </div>
           </div>

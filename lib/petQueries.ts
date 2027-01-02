@@ -62,7 +62,9 @@ export async function getVisiblePet(id: string): Promise<any | null> {
   if (!isUuid(id)) return null;
 
   const pet = await queryOne<any>(
-    `SELECT p.*, rp.org_name, rp.phone as rescue_phone, rp.contact_email as rescue_email,
+    // No phone number: this goes out publicly, and the Privacy Policy lists email
+    // and website as a rescue's public contact details.
+    `SELECT p.*, rp.org_name, rp.contact_email as rescue_email,
             rp.city as rescue_city, rp.website as rescue_website, rp.user_id as rescue_user_id
      FROM pets p
      JOIN rescue_profiles rp ON p.rescue_id = rp.id
