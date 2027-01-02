@@ -26,6 +26,7 @@ export default function SiteFooter() {
 
         <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Link href="/about" className="transition-colors hover:text-amber-300">About Us</Link>
+          <Link href="/faq" className="transition-colors hover:text-amber-300">FAQ</Link>
           <Link href="/contact" className="transition-colors hover:text-amber-300">Contact Us</Link>
           <Link href="/terms" className="transition-colors hover:text-amber-300">Terms of Service</Link>
           <Link href="/privacy" className="transition-colors hover:text-amber-300">Privacy Policy</Link>
