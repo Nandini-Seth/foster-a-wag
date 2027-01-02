@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   '/',
   '/pets',
   '/faq',
+  '/how-to-foster',
   '/about',
   '/contact',
   '/register',

@@ -114,6 +114,9 @@ export default async function Home() {
             <Link href="/register/foster" className="mt-6 block text-center bg-amber-500 hover:bg-amber-400 text-white font-semibold px-6 py-3 rounded-full transition-colors">
               Register as a Foster →
             </Link>
+            <Link href="/how-to-foster" className="mt-3 text-center text-sm font-medium text-amber-700 hover:underline">
+              Read how fostering works
+            </Link>
           </div>
 
           {/* Rescue journey */}
