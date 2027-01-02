@@ -120,7 +120,7 @@ export default async function Home() {
           <div className="bg-white rounded-2xl p-8 shadow-sm border border-green-100 flex flex-col">
             <div className="text-4xl mb-4">🏥</div>
             <h3 className="font-display text-2xl text-green-900 mb-2">For Rescue Organizations</h3>
-            <p className="text-stone-500 text-sm mb-6">Find trusted, vetted fosters for your animals in need.</p>
+            <p className="text-stone-500 text-sm mb-6">Reach foster families who are ready to care for an animal.</p>
             <ol className="space-y-4 flex-1">
               {[
                 ['Create your org profile', 'Register your rescue organization and build your profile.'],
@@ -151,7 +151,7 @@ export default async function Home() {
             {[
               { icon: '🤝', title: 'Direct Connections', body: 'Fosters and rescues connect directly — no middlemen, no delays. Every match is made with care.' },
               { icon: '🐾', title: 'All Animals Welcome', body: 'Dogs, cats, small animals, and birds. Whatever you can offer, there\'s a rescue that needs you.' },
-              { icon: '🛡️', title: 'Vetted & Trusted', body: 'Rescue organizations are verified. Foster profiles are reviewed. Safety and trust, every step.' },
+              { icon: '🛡️', title: 'Every Account Reviewed', body: 'Every account is reviewed before it is activated. Rescues choose their own fosters.' },
             ].map(({ icon, title, body }) => (
               <div key={title} className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm">
                 <div className="text-3xl mb-3">{icon}</div>

@@ -32,6 +32,11 @@ export default function RegistrationReceivedPage() {
               We will email you shortly to verify your email. Once you reply, we will activate your
               account.
             </p>
+            <p className="text-sm text-amber-900 leading-relaxed mt-3">
+              <strong>Registering a rescue?</strong> The same email will ask for the address where you
+              are based and for proof that your organization is legitimate. We review your reply
+              before activating the account.
+            </p>
           </div>
 
           <p className="text-stone-500 text-sm mt-6">
