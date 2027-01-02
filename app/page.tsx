@@ -1,11 +1,56 @@
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import JsonLd from '@/components/JsonLd';
 import PetCarousel from '@/components/PetCarousel';
 import SiteFooter from '@/components/SiteFooter';
+import { listPublicPets, toPlain } from '@/lib/petQueries';
+import { SITE_NAME, SITE_SUMMARY, SITE_URL, absoluteUrl, pageMetadata } from '@/lib/seo';
 
-export default function Home() {
+// The hero shows current listings, read per request.
+export const dynamic = 'force-dynamic';
+
+export const metadata = pageMetadata({
+  title: 'Foster a Dog, Cat or Pet with a Rescue in Canada',
+  description:
+    'Find dogs, cats, rabbits and birds from Canadian rescue organizations that need foster homes. Create a free foster profile and apply directly to the rescue.',
+  path: '/',
+});
+
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      logo: absoluteUrl('/logo.jpeg'),
+      email: 'fosterawag@gmail.com',
+      description: SITE_SUMMARY,
+      areaServed: 'CA',
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      inLanguage: 'en-CA',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
+export default async function Home() {
+  // The homepage has plenty to say without the carousel, so a database problem
+  // should not take it down.
+  const pets = await listPublicPets({}, 8).then(toPlain).catch((err) => {
+    console.error('[home] could not load pets for the carousel', err);
+    return null;
+  });
+
   return (
     <>
+      <JsonLd data={STRUCTURED_DATA} />
       <Navbar />
       {/* Hero */}
       <section className="bg-green-900 text-white relative overflow-hidden">
@@ -17,7 +62,8 @@ export default function Home() {
             <h1 className="font-display text-5xl md:text-6xl mb-6 leading-tight">
               Every Rescue<br /><span className="italic text-amber-300">Deserves a Wag.</span>
             </h1>
-            <p className="text-green-100 text-lg mb-10 max-w-xl">Foster A Wag connects rescue organizations with caring foster families — giving animals a loving home while they wait for their forever family.</p>
+            <p className="text-white text-xl font-semibold mb-4 max-w-xl">Foster a dog, cat or small pet with a rescue near you in Canada.</p>
+            <p className="text-green-100 text-lg mb-10 max-w-xl">Foster A Wag (fosterawag.ca) is a free Canadian platform where rescue organizations list animals that need foster homes and foster families find and apply for them.</p>
             <div className="flex flex-col sm:flex-row gap-4 md:justify-start justify-center">
               <Link href="/register/foster" className="bg-amber-500 hover:bg-amber-400 text-white font-semibold px-8 py-4 rounded-full text-lg transition-colors shadow-lg">
                 🏡 I Want to Foster
@@ -28,7 +74,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex-shrink-0">
-            <PetCarousel />
+            <PetCarousel initialPets={pets} />
             <div className="mt-5 flex justify-center">
               <Link href="/pets"
                 className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-7 py-3.5 text-base font-bold text-white shadow-lg ring-2 ring-amber-300/50 transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-200">

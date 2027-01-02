@@ -3,40 +3,15 @@ import { queryOne, execute } from '@/lib/db';
 import { getSession } from '@/lib/session';
 import { isUuid } from '@/lib/validate';
 import { denyIfNotActive } from '@/lib/auth';
-import { isPetState, PUBLIC_PET_STATE } from '@/lib/pets';
+import { isPetState } from '@/lib/pets';
+import { getVisiblePet } from '@/lib/petQueries';
 import { COMPAT_VALUES, HOUSE_TRAINED_VALUES, isProvinceCode, urgentByError } from '@/lib/forms';
 import { logDbError } from '@/lib/schema';
 
-/**
- * ACTIVE posts are public. PENDING and DELETED are visible only to the rescue
- * that owns them (and to admins), so a hidden post cannot be reached by URL.
- */
+/** Visibility rules live in getVisiblePet, shared with the public pet page. */
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!isUuid(params.id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-  const pet = await queryOne<any>(
-    `SELECT p.*, rp.org_name, rp.phone as rescue_phone, rp.contact_email as rescue_email,
-            rp.city as rescue_city, rp.website as rescue_website, rp.user_id as rescue_user_id
-     FROM pets p
-     JOIN rescue_profiles rp ON p.rescue_id = rp.id
-     WHERE p.id = $1`,
-    [params.id]
-  );
-
+  const pet = await getVisiblePet(params.id);
   if (!pet) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-  if (pet.status !== PUBLIC_PET_STATE) {
-    const session = await getSession();
-    const isOwner = session.isLoggedIn && session.userId === pet.rescue_user_id;
-    const isAdmin = session.isLoggedIn && session.role === 'ADMIN';
-    if (!isOwner && !isAdmin) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    }
-  }
-
-  // Internal join key — not part of the public shape.
-  delete pet.rescue_user_id;
-
   return NextResponse.json(pet);
 }
 

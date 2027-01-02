@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import { privateMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Registration received · Foster A Wag',
-};
+export const metadata = privateMetadata('Registration Received');
 
 /**
  * Shown straight after signing up. Registering does not create a session, so

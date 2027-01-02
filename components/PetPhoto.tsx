@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * A pet photo that fits inside its frame without cropping, and falls back to the
@@ -32,6 +32,14 @@ export default function PetPhoto({
   const [failed, setFailed] = useState(false);
   const showFallback = !src || failed;
 
+  // The <img> is in the server's HTML, so it can fail before React attaches
+  // onError. Check once on mount for a photo that has already failed.
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
+
   return (
     <div
       className={`flex items-center justify-center overflow-hidden ${className}`}
@@ -41,13 +49,14 @@ export default function PetPhoto({
         /* Plain <img>: next/image would need hosts allow-listed, and the mark is
            a local asset rendered at many sizes. */
         <img
-          src="/logo.jpeg"
+          src="/logo-192.webp"
           alt=""
           aria-hidden="true"
           className="h-1/2 w-1/2 max-h-24 max-w-24 rounded-full object-cover opacity-40"
         />
       ) : (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           onError={() => setFailed(true)}

@@ -11,9 +11,24 @@ const nextConfig = {
     remotePatterns: [],
   },
 
+  // fosterawag.ca is the only public address. The other hosts reach this same
+  // service, so they are redirected here, path and query string intact. Matching
+  // is by exact host, which leaves localhost and the Cloud Run URL alone.
+  async redirects() {
+    return ['www.fosterawag.ca', 'fosterawag.com', 'www.fosterawag.com'].map((host) => ({
+      source: '/:path*',
+      has: [{ type: 'host', value: host.replace(/\./g, '\\.') }],
+      destination: 'https://fosterawag.ca/:path*',
+      statusCode: 301,
+    }));
+  },
+
   // bcryptjs is pure JS but ships a lazy require that the bundler mishandles.
   experimental: {
     serverComponentsExternalPackages: ['bcryptjs', 'pg', '@google-cloud/storage'],
+    // Pet pages are rendered per visitor (owner, foster or guest). Without this the
+    // browser can reuse a copy from before someone signed in or edited a post.
+    staleTimes: { dynamic: 0 },
   },
 };
 

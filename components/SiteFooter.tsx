@@ -11,11 +11,12 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 text-center">
         <div className="flex items-center gap-2">
           <Image
-            src="/logo.jpeg"
+            src="/logo-192.webp"
             alt=""
             aria-hidden="true"
             width={28}
             height={28}
+            unoptimized
             className="rounded-full object-cover"
           />
           <p className="font-display text-lg italic text-white">Foster A Wag</p>

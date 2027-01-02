@@ -120,6 +120,20 @@ Admins and managers are created `ACTIVE` and skip this sequence entirely.
 - Rescue dashboard: review, accept, or decline applications
 - Status tracking: PENDING → UNDER_REVIEW → ACCEPTED / DECLINED
 
+## Search and Sharing
+
+`https://fosterawag.ca` is the only public address. `next.config.js` redirects
+`www.fosterawag.ca` and both `fosterawag.com` hosts to it with a 301, keeping the
+path and query string.
+
+- **Page titles, descriptions, canonicals, social tags**: `lib/seo.ts`. A new public
+  page exports `pageMetadata({ title, description, path })`; a sign-in or account
+  page uses `privateMetadata(title)`, which marks it noindex.
+- **`/sitemap.xml`**: add new public pages to `STATIC_PATHS` in `app/sitemap.ts`.
+  Active pets are included automatically; sample pets never are.
+- **`/robots.txt`**: `app/robots.ts`. Do not block noindex pages here — a crawler
+  that cannot open a page never sees its noindex tag.
+
 ## Tech Stack
 
 - **Framework**: Next.js 14 (App Router), standalone output

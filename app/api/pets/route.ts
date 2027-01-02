@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { queryAll, execute } from '@/lib/db';
+import { execute } from '@/lib/db';
+import { listPublicPets } from '@/lib/petQueries';
 import { getSession } from '@/lib/session';
 import { denyIfNotActive } from '@/lib/auth';
 import { COMPAT_VALUES, HOUSE_TRAINED_VALUES, isProvinceCode, urgentByError } from '@/lib/forms';
@@ -17,42 +18,15 @@ function houseTrained(value: unknown): string {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const species = searchParams.get('species');
-  const city = searchParams.get('city');
-  const sex = searchParams.get('sex');
-  const availableBy = searchParams.get('availableBy');
-  const goodWithKids = searchParams.get('goodWithKids');
-  const goodWithDogs = searchParams.get('goodWithDogs');
-  const goodWithCats = searchParams.get('goodWithCats');
-
-  let query = `
-    SELECT p.*, rp.org_name, rp.city as rescue_city
-    FROM pets p
-    JOIN rescue_profiles rp ON p.rescue_id = rp.id
-    WHERE p.status = 'ACTIVE'
-  `;
-  const params: any[] = [];
-
-  if (species) { params.push(species); query += ` AND p.species = $${params.length}`; }
-  // ILIKE, not LIKE: Postgres string comparison is case-sensitive where SQLite's was not.
-  if (city) { params.push(`%${city}%`); query += ` AND p.city ILIKE $${params.length}`; }
-  if (sex) { params.push(sex); query += ` AND p.sex = $${params.length}`; }
-  // "Available by" means the pet can be placed on or before that date. A pet with
-  // no date set is included: the listing reads "Contact rescue", so excluding it
-  // would hide animals that may well be available.
-  if (availableBy && /^\d{4}-\d{2}-\d{2}$/.test(availableBy)) {
-    params.push(availableBy);
-    query += ` AND (p.available_from IS NULL OR p.available_from <= $${params.length}::date)`;
-  }
-  // 'YES' only. Someone filtering for "good with kids" needs an assurance, and
-  // UNKNOWN is the absence of one.
-  if (goodWithKids === '1') { query += ` AND p.good_with_kids = 'YES'`; }
-  if (goodWithDogs === '1') { query += ` AND p.good_with_dogs = 'YES'`; }
-  if (goodWithCats === '1') { query += ` AND p.good_with_cats = 'YES'`; }
-
-  query += ` ORDER BY p.created_at DESC`;
-
-  const pets = await queryAll(query, params);
+  const pets = await listPublicPets({
+    species: searchParams.get('species'),
+    city: searchParams.get('city'),
+    sex: searchParams.get('sex'),
+    availableBy: searchParams.get('availableBy'),
+    goodWithKids: searchParams.get('goodWithKids') === '1',
+    goodWithDogs: searchParams.get('goodWithDogs') === '1',
+    goodWithCats: searchParams.get('goodWithCats') === '1',
+  });
   return NextResponse.json(pets);
 }
 

@@ -18,16 +18,17 @@ export function formatDate(
   return new Date(y, m - 1, d).toLocaleDateString('en-CA', options);
 }
 
-/** True when the date is today or earlier — i.e. the pet is available now. */
+/**
+ * True when the date is today or earlier — i.e. the pet is available now.
+ *
+ * "Today" is pinned to Ontario time rather than the local clock: listings render
+ * on a server running in UTC and again in the browser, and the two would disagree
+ * every evening.
+ */
 export function isAvailableNow(value: string | null | undefined): boolean {
-  if (!value) return false;
+  if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return false;
 
-  const [y, m, d] = value.slice(0, 10).split('-').map(Number);
-  if (!y || !m || !d) return false;
-
-  const target = new Date(y, m - 1, d);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return target <= today;
+  // sv-SE formats as YYYY-MM-DD, which compares correctly as text.
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Toronto' });
+  return value.slice(0, 10) <= today;
 }

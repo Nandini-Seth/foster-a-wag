@@ -1,9 +1,19 @@
 import Link from 'next/link';
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import Navbar from '@/components/Navbar';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Sign Up to Foster or List Rescue Animals',
+  description:
+    'Join Foster A Wag for free. Sign up as a foster family to care for a pet, or as a Canadian rescue to list animals that need foster homes.',
+  path: '/register',
+});
 
 export default function RegisterPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: 'Get Started', path: '/register' }]} />
       <Navbar />
     <div className="min-h-[calc(100vh-4rem)] bg-amber-50 flex flex-col items-center justify-center px-4 py-12">
       <Link href="/" className="text-5xl mb-4">🐾</Link>

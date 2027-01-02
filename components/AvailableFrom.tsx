@@ -1,6 +1,9 @@
 'use client';
 import { formatDate, isAvailableNow } from '@/lib/date';
 
+// Dates are rendered on the server and again in the browser. The two can abbreviate
+// a month differently ("Sep" / "Sept"), hence suppressHydrationWarning on the labels.
+
 /**
  * The availability date is the thing a foster scans for first — it decides
  * whether a pet is relevant to them at all — so it gets warm colour and its own
@@ -18,7 +21,7 @@ export function AvailableFromPanel({ date }: { date?: string | null }) {
           Available from
         </p>
       </div>
-      <p className="font-display text-2xl leading-tight text-amber-900">
+      <p suppressHydrationWarning className="font-display text-2xl leading-tight text-amber-900">
         {label ?? 'Contact rescue'}
       </p>
       {label && (
@@ -44,7 +47,7 @@ export function AvailableFromBadge({ date }: { date?: string | null }) {
       }`}
     >
       <span aria-hidden="true">📅</span>
-      {now ? 'Available now' : `Available ${label}`}
+      <span suppressHydrationWarning>{now ? 'Available now' : `Available ${label}`}</span>
     </span>
   );
 }

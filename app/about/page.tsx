@@ -1,18 +1,22 @@
 import Link from 'next/link';
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import Navbar from '@/components/Navbar';
 import PhotoCarousel from '@/components/PhotoCarousel';
 import SiteFooter from '@/components/SiteFooter';
+import { pageMetadata } from '@/lib/seo';
 import { ABOUT_PHOTOS } from './photos';
 
-export const metadata = {
-  title: 'About Us · Foster A Wag',
+export const metadata = pageMetadata({
+  title: 'About Us',
   description:
-    'Why we built Foster A Wag — one place for rescues and foster families to find each other.',
-};
+    'Foster A Wag is a free, family-run Canadian platform based in Ontario. Why we built one place for rescues and foster families to find each other.',
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: 'About Us', path: '/about' }]} />
       <Navbar />
 
       <section className="bg-green-900 text-white relative overflow-hidden">
@@ -36,6 +40,10 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-3xl px-6 py-16">
+        <p className="mb-8 text-lg font-semibold leading-relaxed text-green-900">
+          Foster A Wag (fosterawag.ca) is a free Canadian platform where rescue organizations list
+          animals that need foster homes and foster families find and apply for them.
+        </p>
         <p className="text-lg leading-relaxed text-stone-700">
           We know firsthand how transformative it is to open your heart and home to a rescue
           animal—our own lively family of four, along with our sweet six-year-old Labrador and
