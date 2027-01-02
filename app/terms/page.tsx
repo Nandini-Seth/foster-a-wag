@@ -1,9 +1,13 @@
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import LegalPage from '@/components/LegalPage';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Terms of Service · Foster A Wag',
-  description: 'The terms you agree to when using Foster A Wag.',
-};
+export const metadata = pageMetadata({
+  title: 'Terms of Service',
+  description:
+    'The terms you agree to when using Foster A Wag.',
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (
@@ -12,6 +16,7 @@ export default function TermsPage() {
       updated="30 August 2026"
       intro="These terms apply to everyone who uses Foster A Wag — foster families, rescue organizations, and visitors. By creating an account you agree to them."
     >
+      <BreadcrumbJsonLd items={[{ name: 'Terms of Service', path: '/terms' }]} />
       <h2>1. What Foster A Wag is</h2>
       <p>
         Foster A Wag is an introduction service. We provide a place for rescue organizations to

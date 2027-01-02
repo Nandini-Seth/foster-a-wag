@@ -27,7 +27,7 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.jpeg" alt="Foster A Wag" width={36} height={36} className="rounded-full object-cover" />
+            <Image src="/logo-192.webp" alt="Foster A Wag" width={36} height={36} unoptimized className="rounded-full object-cover" />
             <span className="font-display text-white text-xl italic">Foster A Wag</span>
           </Link>
 

@@ -1,9 +1,13 @@
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import LegalPage from '@/components/LegalPage';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Privacy Policy · Foster A Wag',
-  description: 'What Foster A Wag collects, why, who can see it, and what we will never do with it.',
-};
+export const metadata = pageMetadata({
+  title: 'Privacy Policy',
+  description:
+    'What Foster A Wag collects, why, who can see it, and what we will never do with it.',
+  path: '/privacy',
+});
 
 export default function PrivacyPage() {
   return (
@@ -12,6 +16,7 @@ export default function PrivacyPage() {
       updated="30 August 2026"
       intro="Fostering only works if both sides share real details about themselves. This page sets out exactly what we collect, who can see it, and what we will never do with it."
     >
+      <BreadcrumbJsonLd items={[{ name: 'Privacy Policy', path: '/privacy' }]} />
       <h2>1. Who we are</h2>
       <p>
         Foster A Wag is a small, family-run platform based in Ontario, Canada. We can be reached at{' '}

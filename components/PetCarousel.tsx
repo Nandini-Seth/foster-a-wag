@@ -13,9 +13,12 @@ const ROTATE_MS = 5000;
  *
  * Auto-advance stops on hover and on keyboard focus, and never starts at all
  * when the visitor has asked for reduced motion.
+ *
+ * `initialPets` comes from the server so the first pet is in the page's HTML.
+ * Null means the server could not load them, and the browser fetches instead.
  */
-export default function PetCarousel() {
-  const [pets, setPets] = useState<any[] | null>(null);
+export default function PetCarousel({ initialPets }: { initialPets: any[] | null }) {
+  const [pets, setPets] = useState<any[] | null>(initialPets);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useRef(false);
@@ -24,6 +27,8 @@ export default function PetCarousel() {
     reducedMotion.current =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (initialPets) return;
 
     let cancelled = false;
     fetch('/api/pets')
@@ -37,7 +42,7 @@ export default function PetCarousel() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialPets]);
 
   const count = pets?.length ?? 0;
 
@@ -109,7 +114,7 @@ export default function PetCarousel() {
                 }`}
               >
                 <span aria-hidden="true">📅</span>
-                {now ? 'Available now' : `Available ${available}`}
+                <span suppressHydrationWarning>{now ? 'Available now' : `Available ${available}`}</span>
               </span>
             )}
             <p className="font-display text-3xl leading-tight text-white">{pet.name}</p>

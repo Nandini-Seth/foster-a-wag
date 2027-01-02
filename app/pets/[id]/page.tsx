@@ -1,33 +1,34 @@
-'use client';
-import { useEffect, useState } from 'react';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import PetPhoto from '@/components/PetPhoto';
 import { DemoNotice } from '@/components/DemoBadge';
 import { AvailableFromPanel } from '@/components/AvailableFrom';
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import { formatDate } from '@/lib/date';
+import { getVisiblePet } from '@/lib/petQueries';
+import { petMetadata } from '@/lib/seo';
+import { getSession } from '@/lib/session';
 import {
   PET_STATE_HELP, PET_STATE_LABEL, isEditableState, compatLabel, houseTrainedLabel,
   type PetState,
 } from '@/lib/pets';
 
-export default function PetDetailPage({ params }: { params: { id: string } }) {
-  const [pet, setPet] = useState<any>(null);
-  const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    Promise.all([
-      fetch(`/api/pets/${params.id}`).then(r => r.json()),
-      fetch('/api/auth/me').then(r => r.json()),
-    ]).then(([petData, sessionData]) => {
-      setPet(petData);
-      setSession(sessionData);
-      setLoading(false);
-    });
-  }, [params.id]);
+// The metadata and the page both need the pet; this makes it one query.
+const getPet = cache(getVisiblePet);
 
-  if (loading) return <><Navbar /><div className="max-w-4xl mx-auto px-6 py-20 text-center text-stone-400">Loading…</div></>;
-  if (!pet || pet.error) return <><Navbar /><div className="max-w-4xl mx-auto px-6 py-20 text-center text-stone-400">Pet not found.</div></>;
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const pet = await getPet(params.id);
+  return pet ? petMetadata(pet) : { title: 'Pet not found' };
+}
+
+export default async function PetDetailPage({ params }: { params: { id: string } }) {
+  const pet = await getPet(params.id);
+  if (!pet) notFound();
+
+  const session = await getSession();
 
   // Full class strings, not interpolated: Tailwind only emits classes it can see
   // literally in the source, so `bg-${color}-50` compiles to nothing.
@@ -42,11 +43,17 @@ export default function PetDetailPage({ params }: { params: { id: string } }) {
   );
 
   const state = (pet.status ?? 'ACTIVE') as PetState;
-  const isOwner = session?.isLoggedIn && session.role === 'RESCUE' && session.profileId === pet.rescue_id;
-  const isFoster = session?.isLoggedIn && session.role === 'FOSTER';
+  const isOwner = session.isLoggedIn && session.role === 'RESCUE' && session.profileId === pet.rescue_id;
+  const isFoster = session.isLoggedIn && session.role === 'FOSTER';
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Browse Pets', path: '/pets' },
+          { name: pet.name, path: `/pets/${pet.id}` },
+        ]}
+      />
       <Navbar />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         <Link href="/pets" className="text-sm text-stone-500 hover:text-amber-600 inline-flex items-center gap-1 mb-6">
@@ -83,9 +90,22 @@ export default function PetDetailPage({ params }: { params: { id: string } }) {
               <p className="text-xs font-semibold text-stone-400 uppercase tracking-wide mb-3">Posted by</p>
               <p className="font-semibold text-green-900">{pet.org_name}</p>
               <p className="text-stone-500 text-sm">{pet.rescue_city}</p>
-              {pet.rescue_email && <p className="text-sm text-amber-600 mt-1">{pet.rescue_email}</p>}
+              {pet.rescue_email && (
+                <div className="mt-3">
+                  <p className="text-sm text-stone-600">Questions about {pet.name}? Email the rescue:</p>
+                  {/* A sample pet's address belongs to nobody, so it is not a link. */}
+                  {pet.is_demo ? (
+                    <p className="break-all text-sm text-stone-500">{pet.rescue_email}</p>
+                  ) : (
+                    <a href={`mailto:${pet.rescue_email}?subject=${encodeURIComponent(`Fostering ${pet.name}`)}`}
+                      className="break-all text-sm font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-800">
+                      {pet.rescue_email}
+                    </a>
+                  )}
+                </div>
+              )}
               {pet.rescue_website && (
-                <a href={pet.rescue_website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">{pet.rescue_website}</a>
+                <a href={pet.rescue_website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all text-sm text-blue-600 hover:underline">{pet.rescue_website}</a>
               )}
             </div>
           </div>
@@ -185,7 +205,7 @@ export default function PetDetailPage({ params }: { params: { id: string } }) {
                 className="w-full block text-center bg-green-800 hover:bg-green-700 text-white font-semibold py-4 rounded-xl transition-colors text-lg">
                 📋 Submit Full Application
               </Link>
-            ) : session?.isLoggedIn ? null : (
+            ) : session.isLoggedIn ? null : (
               // Visitors can read everything; applying is where an account is needed.
               <div className="rounded-2xl border-2 border-green-800 bg-green-50 p-5 text-center">
                 <p className="font-display text-xl text-green-900">Interested in fostering {pet.name}?</p>

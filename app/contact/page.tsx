@@ -1,11 +1,15 @@
 import Link from 'next/link';
+import { BreadcrumbJsonLd } from '@/components/JsonLd';
 import Navbar from '@/components/Navbar';
 import SiteFooter from '@/components/SiteFooter';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Contact Us · Foster A Wag',
-  description: 'Get in touch with Foster A Wag at fosterawag@gmail.com.',
-};
+export const metadata = pageMetadata({
+  title: 'Contact Us',
+  description:
+    'Questions about fostering, listing rescue animals or your account? Email Foster A Wag at fosterawag@gmail.com. A person reads every message.',
+  path: '/contact',
+});
 
 const REASONS = [
   {
@@ -33,6 +37,7 @@ const REASONS = [
 export default function ContactPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: 'Contact Us', path: '/contact' }]} />
       <Navbar />
 
       <section className="relative overflow-hidden bg-green-900 text-white">
