@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { formatPhone } from '@/lib/forms';
+import { userRef } from '@/lib/ref';
 import PetPhoto from '@/components/PetPhoto';
 import DemoBadge from '@/components/DemoBadge';
 
@@ -193,6 +194,7 @@ export default function AdminDashboardClient() {
                             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColors[status] || statusColors.PENDING}`}>
                               {statusLabels[status] || status}
                             </span>
+                            <span className="text-xs text-stone-500 font-mono">ref {userRef(user.id)}</span>
                             {user.email_verified && (
                               <span className="text-xs text-stone-400">email verified</span>
                             )}

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 
 export interface SessionData {
   userId?: string;
-  role?: 'FOSTER' | 'RESCUE' | 'ADMIN';
+  role?: 'FOSTER' | 'RESCUE' | 'ADMIN' | 'MANAGER';
   email?: string;
   profileId?: string;
   isLoggedIn: boolean;

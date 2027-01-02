@@ -28,6 +28,7 @@ export default function LoginPage() {
     setLoading(false);
     if (!res.ok) { setError(data.error); return; }
     if (data.role === 'ADMIN') router.push('/dashboard/admin');
+    else if (data.role === 'MANAGER') router.push('/dashboard/manager');
     else if (data.role === 'RESCUE') router.push('/dashboard/rescue');
     else router.push('/dashboard/foster');
   };
